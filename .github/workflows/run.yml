@@ -41,5 +41,22 @@ jobs:
       - name: Install Packages
         run: npm install
 
-      - name: Start Bot
-        run: node --trace-uncaught --trace-warnings TINA.js
+      -       - name: Start Bot
+        run: |
+          node -e '
+            process.on("exit", code => {
+              console.error("[TINA EXIT CODE]", code);
+            });
+
+            process.on("uncaughtException", error => {
+              console.error("[UNCAUGHT ERROR]", error.stack || error);
+              process.exitCode = 1;
+            });
+
+            process.on("unhandledRejection", error => {
+              console.error("[UNHANDLED REJECTION]", error?.stack || error);
+              process.exitCode = 1;
+            });
+
+            require("./TINA.js");
+          '
