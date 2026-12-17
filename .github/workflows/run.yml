@@ -41,7 +41,7 @@ jobs:
       - name: Install Packages
         run: npm install
 
-      -       - name: Start Bot
+      - name: Start Bot Diagnostic
         run: |
           node -e '
             process.on("exit", code => {
