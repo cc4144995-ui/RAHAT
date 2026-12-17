@@ -1,4 +1,3 @@
-
 const moment = require("moment-timezone");
 const {
     readdirSync,
@@ -11,7 +10,9 @@ const {
 const { join, resolve } = require("path");
 const { execSync } = require("child_process");
 const logger = require("./utils/log.js");
-const login = require("rahat-fca");
+
+// RAHAT-FCA IMPORT
+const { login } = require("mr-juwel-fca");
 
 const packageJSON = JSON.parse(readFileSync("./package.json", "utf8"));
 const listPackage = packageJSON.dependencies || {};
@@ -30,24 +31,15 @@ global.client = {
 
     getTime: function (option) {
         switch (option) {
-            case "seconds":
-                return moment.tz("Asia/Dhaka").format("ss");
-            case "minutes":
-                return moment.tz("Asia/Dhaka").format("mm");
-            case "hours":
-                return moment.tz("Asia/Dhaka").format("HH");
-            case "date":
-                return moment.tz("Asia/Dhaka").format("DD");
-            case "month":
-                return moment.tz("Asia/Dhaka").format("MM");
-            case "year":
-                return moment.tz("Asia/Dhaka").format("YYYY");
-            case "fullHour":
-                return moment.tz("Asia/Dhaka").format("HH:mm:ss");
-            case "fullYear":
-                return moment.tz("Asia/Dhaka").format("DD/MM/YYYY");
-            case "fullTime":
-                return moment.tz("Asia/Dhaka").format("HH:mm:ss DD/MM/YYYY");
+            case "seconds": return moment.tz("Asia/Dhaka").format("ss");
+            case "minutes": return moment.tz("Asia/Dhaka").format("mm");
+            case "hours": return moment.tz("Asia/Dhaka").format("HH");
+            case "date": return moment.tz("Asia/Dhaka").format("DD");
+            case "month": return moment.tz("Asia/Dhaka").format("MM");
+            case "year": return moment.tz("Asia/Dhaka").format("YYYY");
+            case "fullHour": return moment.tz("Asia/Dhaka").format("HH:mm:ss");
+            case "fullYear": return moment.tz("Asia/Dhaka").format("DD/MM/YYYY");
+            case "fullTime": return moment.tz("Asia/Dhaka").format("HH:mm:ss DD/MM/YYYY");
         }
     }
 };
@@ -72,15 +64,8 @@ global.configModule = {};
 global.moduleData = [];
 global.language = {};
 
-//////////////////////////////////////////////////
-// CONFIG LOADER
-//////////////////////////////////////////////////
-
 try {
-    global.client.configPath = join(
-        global.client.mainPath,
-        "Nazrul.json"
-    );
+    global.client.configPath = join(global.client.mainPath, "Nazrul.json");
 
     let configValue;
 
@@ -89,49 +74,28 @@ try {
         configValue = require(global.client.configPath);
     } else {
         const tempPath = global.client.configPath + ".temp";
-
-        if (!existsSync(tempPath)) {
-            throw new Error("Nazrul.json not found!");
-        }
-
+        if (!existsSync(tempPath)) throw new Error("Nazrul.json not found!");
         configValue = JSON.parse(readFileSync(tempPath, "utf8"));
     }
 
     Object.assign(global.config, configValue);
-
     global.config.commandDisabled ||= [];
     global.config.eventDisabled ||= [];
 
     logger.loader("Found file config: Nazrul.json");
     logger.loader("Config Loaded!");
-
 } catch (error) {
     logger.loader("Config Error: " + error.message, "error");
     process.exit(1);
 }
 
-//////////////////////////////////////////////////
-// DATABASE
-//////////////////////////////////////////////////
-
 const { Sequelize, sequelize } = require("./includes/database");
-
-//////////////////////////////////////////////////
-// LANGUAGE LOADER - FIXED
-//////////////////////////////////////////////////
 
 try {
     const languageName = global.config.language || "en";
+    const langPath = join(__dirname, "languages", languageName + ".lang");
 
-    const langPath = join(
-        __dirname,
-        "languages",
-        languageName + ".lang"
-    );
-
-    if (!existsSync(langPath)) {
-        throw new Error("Language file not found: " + langPath);
-    }
+    if (!existsSync(langPath)) throw new Error("Language file not found: " + langPath);
 
     const langFile = readFileSync(langPath, "utf8").split(/\r?\n/);
 
@@ -139,106 +103,68 @@ try {
         if (!item || item.startsWith("#")) continue;
 
         const separator = item.indexOf("=");
-
         if (separator === -1) continue;
 
         const itemKey = item.slice(0, separator).trim();
         const itemValue = item.slice(separator + 1);
-
         const dot = itemKey.indexOf(".");
-
         if (dot === -1) continue;
 
         const head = itemKey.slice(0, dot);
         const key = itemKey.slice(dot + 1);
 
-        if (!global.language[head]) {
-            global.language[head] = {};
-        }
-
+        if (!global.language[head]) global.language[head] = {};
         global.language[head][key] = itemValue.replace(/\\n/gi, "\n");
     }
 
     logger.loader("Language Loaded: " + languageName);
-
 } catch (error) {
     logger.loader("Language Error: " + error.message, "error");
     process.exit(1);
 }
 
-//////////////////////////////////////////////////
-// GET TEXT - NAZRUL FIX
-//////////////////////////////////////////////////
-
 global.getText = function (...args) {
     const namespace = args[0];
     const key = args[1];
 
-    if (!global.language[namespace]) {
-        return `[Missing language: ${namespace}]`;
-    }
+    if (!global.language[namespace]) return `[Missing language: ${namespace}]`;
 
     let text = global.language[namespace][key];
-
-    if (typeof text === "undefined") {
-        return `[Missing translation: ${namespace}.${key}]`;
-    }
+    if (typeof text === "undefined") return `[Missing translation: ${namespace}.${key}]`;
 
     for (let i = 2; i < args.length; i++) {
-        const regEx = new RegExp(`%${i - 1}`, "g");
-        text = text.replace(regEx, String(args[i]));
+        text = text.replace(new RegExp(`%${i - 1}`, "g"), String(args[i]));
     }
 
     return text;
 };
 
-//////////////////////////////////////////////////
-// APPSTATE LOADER
-//////////////////////////////////////////////////
-
 let appStateFile;
 let appState;
 
 try {
-    appStateFile = resolve(
-        join(
-            global.client.mainPath,
-            global.config.APPSTATEPATH || "Nazrulstate.json"
-        )
-    );
+    appStateFile = resolve(join(
+        global.client.mainPath,
+        global.config.APPSTATEPATH || "Nazrulstate.json"
+    ));
 
-    if (!existsSync(appStateFile)) {
-        throw new Error("AppState file not found!");
-    }
+    if (!existsSync(appStateFile)) throw new Error("AppState file not found!");
 
     appState = JSON.parse(readFileSync(appStateFile, "utf8"));
-
     logger.loader(global.getText("nazrul", "foundPathAppstate"));
-
 } catch (error) {
     logger.loader(
-        global.getText("nazrul", "notFoundPathAppstate") +
-        " " + error.message,
+        global.getText("nazrul", "notFoundPathAppstate") + " " + error.message,
         "error"
     );
-
     process.exit(1);
 }
-
-//////////////////////////////////////////////////
-// DEPENDENCY LOADER
-//////////////////////////////////////////////////
 
 function loadDependency(dependencies, moduleName) {
     if (!dependencies || typeof dependencies !== "object") return;
 
     for (const dependency in dependencies) {
-        const dependencyPath = join(
-            __dirname,
-            "nodemodules",
-            "node_modules",
-            dependency
-        );
+        const dependencyPath = join(__dirname, "nodemodules", "node_modules", dependency);
 
         try {
             if (global.nodemodule[dependency]) continue;
@@ -251,15 +177,9 @@ function loadDependency(dependencies, moduleName) {
             } else {
                 global.nodemodule[dependency] = require(dependencyPath);
             }
-
         } catch (error) {
             logger.loader(
-                global.getText(
-                    "nazrul",
-                    "notFoundPackage",
-                    dependency,
-                    moduleName
-                ),
+                global.getText("nazrul", "notFoundPackage", dependency, moduleName),
                 "warn"
             );
 
@@ -267,11 +187,8 @@ function loadDependency(dependencies, moduleName) {
                 execSync(
                     "npm install --package-lock=false --save " +
                     dependency +
-                    (
-                        dependencies[dependency] &&
-                        dependencies[dependency] !== "*" ?
-                        "@" + dependencies[dependency] : ""
-                    ),
+                    (dependencies[dependency] && dependencies[dependency] !== "*" ?
+                        "@" + dependencies[dependency] : ""),
                     {
                         stdio: "inherit",
                         env: process.env,
@@ -288,7 +205,6 @@ function loadDependency(dependencies, moduleName) {
                 } else {
                     global.nodemodule[dependency] = require(dependencyPath);
                 }
-
             } catch (installError) {
                 throw new Error(
                     global.getText(
@@ -303,20 +219,13 @@ function loadDependency(dependencies, moduleName) {
         }
     }
 
-    logger.loader(
-        global.getText("nazrul", "loadedPackage", moduleName)
-    );
+    logger.loader(global.getText("nazrul", "loadedPackage", moduleName));
 }
-
-//////////////////////////////////////////////////
-// MODULE CONFIG LOADER
-//////////////////////////////////////////////////
 
 function loadModuleConfig(module) {
     if (!module.config.envConfig) return;
 
     const name = module.config.name;
-
     global.configModule[name] ||= {};
     global.config[name] ||= {};
 
@@ -324,41 +233,27 @@ function loadModuleConfig(module) {
         if (typeof global.config[name][key] !== "undefined") {
             global.configModule[name][key] = global.config[name][key];
         } else {
-            global.configModule[name][key] =
-                module.config.envConfig[key] || "";
-
-            global.config[name][key] =
-                module.config.envConfig[key] || "";
+            global.configModule[name][key] = module.config.envConfig[key] || "";
+            global.config[name][key] = module.config.envConfig[key] || "";
         }
     }
 
-    logger.loader(
-        global.getText("nazrul", "loadedConfig", name)
-    );
+    logger.loader(global.getText("nazrul", "loadedConfig", name));
 }
 
-//////////////////////////////////////////////////
-// COMMAND LOADER
-//////////////////////////////////////////////////
-
 function loadCommands(loginApiData, botModel) {
-    const commandPath = join(
-        global.client.mainPath,
-        "TINA",
-        "commands"
-    );
+    const commandPath = join(global.client.mainPath, "TINA", "commands");
 
     if (!existsSync(commandPath)) {
         logger.loader("TINA/commands folder not found!", "error");
         return;
     }
 
-    const commands = readdirSync(commandPath)
-        .filter(file =>
-            file.endsWith(".js") &&
-            !file.includes("example") &&
-            !global.config.commandDisabled.includes(file)
-        );
+    const commands = readdirSync(commandPath).filter(file =>
+        file.endsWith(".js") &&
+        !file.includes("example") &&
+        !global.config.commandDisabled.includes(file)
+    );
 
     for (const command of commands) {
         let module;
@@ -366,70 +261,38 @@ function loadCommands(loginApiData, botModel) {
         try {
             module = require(join(commandPath, command));
 
-            if (
-                !module.config ||
-                !module.run ||
-                !module.config.commandCategory
-            ) {
-                throw new Error(
-                    global.getText("nazrul", "errorFormat")
-                );
+            if (!module.config || !module.run || !module.config.commandCategory) {
+                throw new Error(global.getText("nazrul", "errorFormat"));
             }
 
             if (global.client.commands.has(module.config.name || "")) {
-                throw new Error(
-                    global.getText("nazrul", "nameExist")
-                );
+                throw new Error(global.getText("nazrul", "nameExist"));
             }
 
-            if (
-                !module.languages ||
-                typeof module.languages !== "object" ||
-                Object.keys(module.languages).length === 0
-            ) {
+            if (!module.languages || typeof module.languages !== "object" ||
+                Object.keys(module.languages).length === 0) {
                 logger.loader(
-                    global.getText(
-                        "nazrul",
-                        "notFoundLanguage",
-                        module.config.name
-                    ),
+                    global.getText("nazrul", "notFoundLanguage", module.config.name),
                     "warn"
                 );
             }
 
-            loadDependency(
-                module.config.dependencies,
-                module.config.name
-            );
-
+            loadDependency(module.config.dependencies, module.config.name);
             loadModuleConfig(module);
 
             if (module.onLoad) {
-                const moduleData = {
-                    api: loginApiData,
-                    models: botModel
-                };
-
-                module.onLoad(moduleData);
+                module.onLoad({ api: loginApiData, models: botModel });
             }
 
             if (module.handleEvent) {
                 global.client.eventRegistered.push(module.config.name);
             }
 
-            global.client.commands.set(
-                module.config.name,
-                module
-            );
+            global.client.commands.set(module.config.name, module);
 
             logger.loader(
-                global.getText(
-                    "nazrul",
-                    "successLoadModule",
-                    module.config.name
-                )
+                global.getText("nazrul", "successLoadModule", module.config.name)
             );
-
         } catch (error) {
             logger.loader(
                 global.getText(
@@ -444,27 +307,17 @@ function loadCommands(loginApiData, botModel) {
     }
 }
 
-//////////////////////////////////////////////////
-// EVENT LOADER - TINA/EVENTS FIX
-//////////////////////////////////////////////////
-
 function loadEvents(loginApiData, botModel) {
-    const eventPath = join(
-        global.client.mainPath,
-        "TINA",
-        "events"
-    );
+    const eventPath = join(global.client.mainPath, "TINA", "events");
 
     if (!existsSync(eventPath)) {
         logger.loader("TINA/events folder not found!", "error");
         return;
     }
 
-    const events = readdirSync(eventPath)
-        .filter(file =>
-            file.endsWith(".js") &&
-            !global.config.eventDisabled.includes(file)
-        );
+    const events = readdirSync(eventPath).filter(file =>
+        file.endsWith(".js") && !global.config.eventDisabled.includes(file)
+    );
 
     for (const ev of events) {
         let event;
@@ -473,44 +326,22 @@ function loadEvents(loginApiData, botModel) {
             event = require(join(eventPath, ev));
 
             if (!event.config || !event.run) {
-                throw new Error(
-                    global.getText("nazrul", "errorFormat")
-                );
+                throw new Error(global.getText("nazrul", "errorFormat"));
             }
 
             if (global.client.events.has(event.config.name)) {
-                throw new Error(
-                    global.getText("nazrul", "nameExist")
-                );
+                throw new Error(global.getText("nazrul", "nameExist"));
             }
 
-            loadDependency(
-                event.config.dependencies,
-                event.config.name
-            );
-
+            loadDependency(event.config.dependencies, event.config.name);
             loadModuleConfig(event);
 
             if (event.onLoad) {
-                event.onLoad({
-                    api: loginApiData,
-                    models: botModel
-                });
+                event.onLoad({ api: loginApiData, models: botModel });
             }
 
-            global.client.events.set(
-                event.config.name,
-                event
-            );
-
-            logger.loader(
-                global.getText(
-                    "nazrul",
-                    "successLoadModule",
-                    event.config.name
-                )
-            );
-
+            global.client.events.set(event.config.name, event);
+            logger.loader(global.getText("nazrul", "successLoadModule", event.config.name));
         } catch (error) {
             logger.loader(
                 global.getText(
@@ -525,42 +356,27 @@ function loadEvents(loginApiData, botModel) {
     }
 }
 
-//////////////////////////////////////////////////
-// LOGIN AND START BOT
-//////////////////////////////////////////////////
-
 function onBot({ models: botModel }) {
-    const loginData = {
-        appState: appState
-    };
+    const loginData = { appState: appState };
 
     login(loginData, async (loginError, loginApiData) => {
         if (loginError) {
-            return logger(
-                JSON.stringify(loginError),
-                "ERROR"
-            );
+            return logger(JSON.stringify(loginError), "ERROR");
         }
 
         try {
-            loginApiData.setOptions(global.config.FCAOption);
+            if (typeof loginApiData.setOptions === "function") {
+                loginApiData.setOptions(global.config.FCAOption || {});
+            }
 
             writeFileSync(
                 appStateFile,
-                JSON.stringify(
-                    loginApiData.getAppState(),
-                    null,
-                    "\t"
-                )
+                JSON.stringify(loginApiData.getAppState(), null, "\t")
             );
 
             global.client.api = loginApiData;
             global.config.version = "1.2.14";
             global.client.timeStart = Date.now();
-
-            //////////////////////////////////////////////////
-            // LOAD COMMANDS AND EVENTS
-            //////////////////////////////////////////////////
 
             loadCommands(loginApiData, botModel);
             loadEvents(loginApiData, botModel);
@@ -576,108 +392,60 @@ function onBot({ models: botModel }) {
 
             logger.loader(
                 "Startup Time: " +
-                ((Date.now() - global.client.timeStart) / 1000).toFixed() +
-                "s"
+                ((Date.now() - global.client.timeStart) / 1000).toFixed() + "s"
             );
 
             logger.loader(
-                "===== [ " +
-                (Date.now() - global.client.timeStart) +
-                "ms ] ====="
+                "===== [ " + (Date.now() - global.client.timeStart) + "ms ] ====="
             );
 
-            writeFileSync(
-                global.client.configPath,
-                JSON.stringify(global.config, null, 4),
-                "utf8"
-            );
+            writeFileSync(global.client.configPath, JSON.stringify(global.config, null, 4), "utf8");
 
             const tempPath = global.client.configPath + ".temp";
-
-            if (existsSync(tempPath)) {
-                unlinkSync(tempPath);
-            }
-
-            //////////////////////////////////////////////////
-            // LISTENER
-            //////////////////////////////////////////////////
+            if (existsSync(tempPath)) unlinkSync(tempPath);
 
             const listenerData = {
                 api: loginApiData,
                 models: botModel
             };
 
-            const listener = require("./includes/listen")(
-                listenerData
-            );
+            const listener = require("./includes/listen")(listenerData);
 
             function listenerCallback(error, message) {
                 if (error) {
                     return logger(
-                        global.getText(
-                            "nazrul",
-                            "handleListenError",
-                            JSON.stringify(error)
-                        ),
+                        global.getText("nazrul", "handleListenError", JSON.stringify(error)),
                         "error"
                     );
                 }
 
                 if (!message) return;
 
-                if (
-                    ["presence", "typ", "read_receipt"].includes(message.type)
-                ) {
-                    return;
-                }
+                if (["presence", "typ", "read_receipt"].includes(message.type)) return;
 
-                if (global.config.DeveloperMode) {
-                    console.log(message);
-                }
-
+                if (global.config.DeveloperMode) console.log(message);
                 return listener(message);
             }
 
-            global.handleListen =
-                loginApiData.listenMqtt(listenerCallback);
-
-            //////////////////////////////////////////////////
-            // OPTIONAL GLOBAL BAN CHECK
-            //////////////////////////////////////////////////
+            global.handleListen = loginApiData.listenMqtt(listenerCallback);
 
             if (typeof global.checkBan === "function") {
                 try {
                     await global.checkBan(loginApiData);
                 } catch (error) {
-                    logger(
-                        "Ban check error: " + error.message,
-                        "warn"
-                    );
+                    logger("Ban check error: " + error.message, "warn");
                 }
-            }
-
-            if (!global.checkBan) {
+            } else {
                 logger(
-                    global.getText(
-                        "nazrul",
-                        "warningSourceCode"
-                    ),
+                    global.getText("nazrul", "warningSourceCode"),
                     "[ GLOBAL BAN ]"
                 );
             }
-
         } catch (error) {
-            logger(
-                "Bot Startup Error: " + error.stack,
-                "ERROR"
-            );
+            logger("Bot Startup Error: " + error.stack, "ERROR");
         }
     });
 }
-
-//////////////////////////////////////////////////
-// DATABASE CONNECTION
-//////////////////////////////////////////////////
 
 (async () => {
     try {
@@ -688,41 +456,22 @@ function onBot({ models: botModel }) {
             sequelize: sequelize
         };
 
-        const models = require(
-            "./includes/database/model"
-        )(authentication);
+        const models = require("./includes/database/model")(authentication);
 
         logger(
-            global.getText(
-                "nazrul",
-                "successConnectDatabase"
-            ),
+            global.getText("nazrul", "successConnectDatabase"),
             "[ DATABASE ]"
         );
 
-        onBot({
-            models: models
-        });
-
+        onBot({ models: models });
     } catch (error) {
         logger(
-            global.getText(
-                "nazrul",
-                "failConnectDatabase",
-                JSON.stringify(error)
-            ),
+            global.getText("nazrul", "failConnectDatabase", JSON.stringify(error)),
             "[ DATABASE ]"
         );
     }
 })();
 
-//////////////////////////////////////////////////
-// UNHANDLED REJECTION
-//////////////////////////////////////////////////
-
-process.on("unhandledRejection", (error) => {
-    logger(
-        "Unhandled Rejection: " + error,
-        "ERROR"
-    );
+process.on("unhandledRejection", error => {
+    logger("Unhandled Rejection: " + error, "ERROR");
 });
