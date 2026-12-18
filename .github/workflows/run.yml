@@ -11,22 +11,33 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [22.x]
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 22
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            python3 \
+            pkg-config \
+            libcairo2-dev \
+            libpango1.0-dev \
+            libjpeg-dev \
+            libgif-dev \
+            librsvg2-dev
 
-      - name: Start Bot
-        run: npm start
-        timeout-minutes: 5
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check Canvas
+        run: |
+          node -e "require('canvas'); console.log('Canvas OK')"
+          node -e "require('knights-canvas'); console.log('Knights Canvas OK')"
