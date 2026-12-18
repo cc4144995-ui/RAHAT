@@ -1,120 +1,117 @@
-If you want to move down the line, please use \n. e.g: tina\nnazrul.
+# If you want to move down the line, please use \n. e.g: tina\nnazrul.
+# After changed, you have to restart the bot to use.
+# Put the # character at the beginning of each sentence if you don't want the code to run those lines. 
+# Thanks to https://www.facebook.com/duong.than.net for translate to English!
 
-After changed, you have to restart the bot to use.
+# TINA.js 
 
-Put the # character at the beginning of each sentence if you don't want the code to run those lines.
-
-Thanks to https://www.facebook.com/duong.than.net for translate to English!
-
-TINA.js
-
-nazrul.newVersionDetected=𝐘𝐨𝐮 𝐚𝐫𝐞 𝐮𝐬𝐢𝐧𝐠 𝐯𝐞𝐫𝐬𝐢𝐨𝐧 %1, 𝐭𝐡𝐞 𝐥𝐚𝐭𝐞𝐬𝐭 𝐯𝐞𝐫𝐬𝐢𝐨𝐧 𝐢𝐬 %2.
+nazrul.newVersionDetected=𝐘𝐨𝐮 𝐚𝐫𝐞 𝐮𝐬𝐢𝐧𝐠 𝐯𝐞𝐫𝐬𝐢𝐨𝐧 %1, 𝐭𝐡𝐞 𝐥𝐚𝐭𝐞𝐬𝐭 𝐯𝐞𝐫𝐬𝐢𝐨𝐧 𝐢𝐬 %2. 
 nazrul.errorFormat=Malformed module!
 nazrul.nameExist=Module's name is similar to another module!
-nazrul.notFoundLanguage=Module %1 doesn't support your language
+nazrul.notFoundLanguage=Module %1 don't support your language
 nazrul.notFoundPackage=Can't find package %1 support for module %2, installing...
 nazrul.cantInstallPackage=Can't install package %1 for module %2, error: %3
 nazrul.loadedPackage=Installed whole package successfully for module %1
 nazrul.loadedConfig=Installed config successfully for module %1
 nazrul.cantLoadConfig=Can't install config of module %1, error: %2
-nazrul.cantOnload=Can't launch setup of module %1, error: %2
+nazrul.cantOnload=Can't launch setup of module %1, error: %1
 nazrul.successLoadModule=Successfully installed module %1
 nazrul.failLoadModule=Can't install module %1, error: %2
-nazrul.finishLoadModule=Installed %1 module commands and %2 module events successfully
+nazrul.finishLoadModule=Installed %1 module commands and %2 module events successfully 
 nazrul.foundPathAppstate=Nazrulstate successfully
-nazrul.notFoundPathAppstate=Error: can't find appstate file, or the file may be malformed!
+nazrul.notFoundPathAppstate=Error can't find appstate file maybe file is malformed!
 nazrul.checkListGban=Checking global ban list...
-nazrul.banDevice=Your device has been banned from Nazrul Islam. Please contact https://fb.me/ji.la.pi.6 for more information or to request an unban key. If you already have an unban key, please enter it below.
-nazrul.keyNotSameFormat=Wrong format. The code must contain 6 numbers.
+nazrul.banDevice=Your device have been banned from Nazrul islam, please contact to facebook https://fb.me/ji.la.pi.6 to know more information or asking for unban key, if you already have unban key, please fill it below.
+nazrul.keyNotSameFormat=Wrong format, code must contain 6 number.
 nazrul.codeInputExpired=Your code is wrong or out of date.
-nazrul.unbanDeviceSuccess=Your device is now unbanned. Please restart to use it.
-nazrul.userBanned=You were banned from Nazrul Islam on %1 for the following reason: %2. Please contact https://fb.me/ji.la.pi.6 for more information!
+nazrul.unbanDeviceSuccess=Your device are unban now, please restart to use.
+nazrul.userBanned=You had been banned from Nazrul islam when %1 with reason: %2. Please contact to facebook https://fb.me/ji.la.pi.6 to have more information!
 nazrul.finishCheckListGban=Checked global ban list
-nazrul.handleListenError=handleListen has encountered an unexpected error, error: %1
-nazrul.warningSourceCode=DETECTED THAT SOURCE CODE'S STRUCTURE HAS BEEN CHANGED. STOP NOW!
+nazrul.handleListenError=handleListene has occurred some unexpected errorr, error : %1
+nazrul.warningSourceCode=DETECTED THAT SOURCE CODE'S STRUCTURE HAD BEEN CHANGED , STOP NOW!
 nazrul.refreshListen=Refreshed handleListener...
 nazrul.successConnectDatabase=Connected to database successfully!
 nazrul.failConnectDatabase=Failed to connect to database, error: %1
 
-includes/listen.js
+# includes/listen.js
 
-listen.startLoadEnvironment=Proceed to load the environment variables...
-listen.loadedEnvironmentThread=Loaded thread environment variables successfully
-listen.loadedEnvironmentUser=Loaded user environment variables successfully
-listen.successLoadEnvironment=Loaded environment variables successfully
-listen.failLoadEnvironment=Can't load environment, error: %1
+listen.startLoadEnvironment=Proceed to load the environment variable ...
+listen.loadedEnvironmentThread=Loaded thread environment variable successfully 
+listen.loadedEnvironmentUser=Loaded user environment variable successfully 
+listen.successLoadEnvironment=Loaded environment variable successfully 
+listen.failLoadEnvironment=Can't load environment variable, error: %1
 
-includes/controller/currencies.js
+# includes/controller/currencies.js
 
-currencies.needObjectOrArray=Must be an Array or an Object, or possibly both
-currencies.needObject=Must be an Object
-currencies.needNumber=Must be a number
+currencies.needObjectOrArray=Have to be an Array or an Object or maybe both
+currencies.needObject=Have to be an Object
+currencies.needNumber= Have to be an number
 
-includes/controller/threads.js
+# includes/controller/threads.js
 
-threads.needObjectOrArray=Must be an Array or an Object, or possibly both
-threads.needObject=Must be an Object
+threads.needObjectOrArray=Have to be an Array or an Object or maybe both
+threads.needObject=Have to be an Object 
 
-includes/controller/users.js
+# includes/controller/users.js
 
-users.needObjectOrArray=Must be an Array or an Object, or possibly both
-users.needObject=Must be an Object
+users.needObjectOrArray=Have to be an Array or an Object or maybe both
+users.needObject=Have to be an Object
 
-includes/handle/handleCommand.js
+# includes/handle/handleCommand.js
 
-handleCommand.userBanned=গ্রুপে বাল পাকলামির জন্য একজন এডমিন এই গ্রুপটি ব্যান করছে। ব্যান কে অনব্যান না করা প্রযন্ত গ্রুপে বট চলবে না বা কাজ করবে না\nঅনব্যান করার জন্য এডমিনকে গ্রুপে এড করেন বা ইনবক্সে মেসেজ দেন।\nhttps://m.me/Khanrahulrk8234
-handleCommand.threadBanned=গ্রুপে বাল পাকলামির জন্য একজন এডমিন এই গ্রুপটি ব্যান করছে। ব্যান কে অনব্যান না করা প্রযন্ত গ্রুপে বট চলবে না বা কাজ করবে না\nঅনব্যান করার জন্য এডমিনকে গ্রুপে এড করেন বা ইনবক্সে মেসেজ দেন।\nhttps://m.me/Khanrahulrk8234
-handleCommand.commandNotExist=The command you used doesn't exist in our system. Try "%1".
+handleCommand.userBanned=গ্রুপে বাল পাকলামির জন্য একজন এডমিন এই গ্রুপটি ব্যান করছে। ব্যান কে অনব্যান না করা প্রযন্ত গ্রুপে বট  চলবে না বা কাজ করবে না\n অনব্যান করার জন্য  এডমিনকে গ্রুপে এড করেন  বা ইনবক্সে  মেসেজ দেন।\nhttps://m.me/Khanrahulrk8234
+handleCommand.threadBanned=গ্রুপে বাল পাকলামির জন্য একজন এডমিন এই গ্রুপটি ব্যান করছে। ব্যান কে অনব্যান না করা প্রযন্ত গ্রুপে বট  চলবে না বা কাজ করবে না\n অনব্যান করার জন্য  এডমিনকে গ্রুপে এড করেন  বা ইনবক্সে  মেসেজ দেন।\nhttps://m.me/Khanrahulrk8234
+handleCommand.commandNotExist=the command you used doesn't exist in our system, try "%1".
 handleCommand.commandThreadBanned=Your thread is unable to use command "%1"
 handleCommand.commandUserBanned=You are unable to use command "%1"
-handleCommand.threadNotAllowNSFW=আপনার NSFW কমান্ড ব্যাবহারের কোন অনুমতি নেই😬😁🤣\nঅনুমতি নিতে বস Khan Rahul RK কে নক করুন।\nমেসেজ 👇👇👇\nhttps://m.me/Khanrahulrk8234
+handleCommand.threadNotAllowNSFW=আপনার NSFW কমান্ড ব্যাবহারের কোন অনুমতি নেই😬😁🤣\nঅনুমতি নিতে  বস Khan Rahul RK কে নক করুন।\nমেসেজ 👇👇👇\n https://m.me/Khanrahulrk8234
 handleCommand.cantGetInfoThread=Can't get your thread's info, error: %1
-handleCommand.permssionNotEnough=আপনার "%1" কমান্ড ব্যবহারের কোন অনুমতি নেই😬😬😬🫢\nঅনুমতি নিতে বস Khan Rahul RK কে নক করুন।\nমেসেজ 👇👇👇\nhttps://m.me/Khanrahulrk8234
-handleCommand.cantSetMessageReaction=An unexpected error occurred while setting the message reaction, error: %1
+handleCommand.permssionNotEnough=আপনার"%1" কমান্ড ব্যবহারের কোন অনুমতি নেই😬😬😬🫢\nঅনুমতি নিতে  বস Khan Rahul RK কে নক করুন।\nমেসেজ 👇👇👇\n https://m.me/Khanrahulrk8234
+handleCommand.cantSetMessageReaction=Having some unexpected error at setMessageReaction, error: %1
 handleCommand.executeCommand=[ %1 ] Command used: %2 by user: %3 at thread: %4 | Args included: %5 | Processing time: %6ms
-handleCommand.commandError=An unexpected error occurred while using command %1, error: %2
+handleCommand.commandError=Having some unexpected error when using command %1, error: %2
 
-includes/handle/handleCommandEvent.js
+# includes/handle/handleCommandEvent.js
 
-handleCommandEvent.moduleError=An unexpected error occurred when using command %1, error: %2
+handleCommandEvent.moduleError=Having some unexpected error when using command %1, error: %2
 
-includes/handle/handleCreateDatabase.js
+# includes/handle/handleCreateDatabase.js
 
-handleCreateDatabase.newThread=New thread: %1
-handleCreateDatabase.newUser=New user: %1
+handleCreateDatabase.newThread=new thread: %1
+handleCreateDatabase.newUser=new user %1
 
-includes/handle/handleEvent.js
+# includes/handle/handleEvent.js
 
 handleEvent.executeEvent=[ %1 ] Event was executed: %2 at thread: %3 | Processing time: %4ms
-handleEvent.eventError=An error occurred while executing event %1, error: %2
+handleEvent.eventError=Having some error when executing event %1, error: %12
 
-includes/handle/handleReaction.js
+# includes/handle/handleReaction.js
 
-handleReaction.missingValue=Missing value to respond to your problem
-handleReaction.executeError=An error occurred while responding to your problem, error: %1
+handleReaction.missingValue=Missing value to respond your problem
+handleReaction.executeError=Having some error when responding to your problem, error: %1
 
-includes/handle/handleReply.js
+# includes/handle/handleReply.js
 
-handleReply.missingValue=Missing value to respond to your problem
-handleReply.executeError=An error occurred while responding to your problem, error: %1
+handleReply.missingValue=Missing value to respond your problem
+handleReply.executeError=Having some error when responding your problem, error: %1
 
-includes/handle/handleSchedule.js
+# includes/handle/handleSchedule.js
 
-handleSchedule.exectuteError=An error occurred while scheduling module %1, error: %2
+handleSchedule.exectuteError=Having some error when schedule at module %1, error: %2
 
-utils/index.js
+# utils/index.js
 
-utils.throwError=ℹ️ [!] এই Command কাজ করে না। অন্য একটা Command Try করো, %1help %2 Use For More usage 😉 ℹ️
+utils.throwError=ℹ️ [!] এই Command কাজ করের না অন্য একটা Command Try করো, %1help %2 Use For More usage 😉 ℹ️
 
-updater.js
+# updater.js
 
 updater.latestVersion=You are using the latest version
-updater.cantFindVersion=You are using an undefined version (%1). Please check your package.json file again
+updater.cantFindVersion=You are using an undefined version (%1), please check your package.json file again
 updater.newVersions=There are %1 new versions to update, starting to update...
 updater.updateSuccess=Update successfully%1
 updater.configChanged=The %1 has been changed, please check your config.json file again
 updater.installingPackages=Installing dependencies for bot...
-updater.installSuccess=Installed dependencies successfully. Restart the bot to use the new version
+updater.installSuccess=Installed dependencies successfully, restart the bot to use the new version
 updater.backupSuccess=Successfully backed up changed files, see in the %1 folder
 updater.restartToApply=. Restart the bot to apply the new version
-updater.skipFile=There is a new version of the %1 file, but you skipped this file during the update process with the comment %2 in this file
+updater.skipFile=There is a new version of the %1 file, but you have skipped this file during the update process with the comment %2 in this file
