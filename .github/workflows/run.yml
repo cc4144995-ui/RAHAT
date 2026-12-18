@@ -41,6 +41,10 @@ jobs:
           node -e "require('canvas'); console.log('Canvas OK')"
           node -e "require('knights-canvas'); console.log('Knights Canvas OK')"
 
-      - name: Start Bot
-        run: node --trace-uncaught --trace-warnings TINA.js
+            - name: Start Bot
+        run: |
+          echo "===== BOT STARTING ====="
+          node --version
+          node --check TINA.js
+          node --trace-uncaught --trace-warnings TINA.js 2>&1
         timeout-minutes: 420
