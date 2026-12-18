@@ -40,3 +40,7 @@ jobs:
         run: |
           node -e "require('canvas'); console.log('Canvas OK')"
           node -e "require('knights-canvas'); console.log('Knights Canvas OK')"
+
+      - name: Start Bot
+        run: npm start
+        timeout-minutes: 420
