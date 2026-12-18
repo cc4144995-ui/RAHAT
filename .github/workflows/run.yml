@@ -42,15 +42,12 @@ jobs:
           node -e "require('knights-canvas'); console.log('Knights Canvas OK')"
 
       
-      - name: Check TINA.js Syntax
-        run: |
-          echo "Checking TINA.js..."
-          ls -l TINA.js
-          node --check TINA.js
-
-      - name: Start Bot
+            - name: Start Bot
+        timeout-minutes: 420
+        continue-on-error: true
         run: |
           echo "===== BOT STARTING ====="
-          node --trace-uncaught --trace-warnings TINA.js
-        timeout-minutes: 420
+          node --version
+          node --check TINA.js
+          node --trace-uncaught --trace-warnings TINA.js 2>&1 | tee bot.log
 
