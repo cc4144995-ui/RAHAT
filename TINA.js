@@ -106,7 +106,7 @@ try {
     logger.loader("Config Loaded!");
 
 } catch (error) {
-    logger.loader("Config Error: " + error.message, "error");
+    console.error("[CONFIG ERROR]", error);
     process.exit(1);
 }
 
@@ -117,7 +117,7 @@ try {
 const { Sequelize, sequelize } = require("./includes/database");
 
 //////////////////////////////////////////////////
-// LANGUAGE LOADER - FIXED
+// LANGUAGE LOADER
 //////////////////////////////////////////////////
 
 try {
@@ -162,12 +162,12 @@ try {
     logger.loader("Language Loaded: " + languageName);
 
 } catch (error) {
-    logger.loader("Language Error: " + error.message, "error");
+    console.error("[LANGUAGE ERROR]", error);
     process.exit(1);
 }
 
 //////////////////////////////////////////////////
-// GET TEXT - NAZRUL FIX
+// GET TEXT
 //////////////////////////////////////////////////
 
 global.getText = function (...args) {
@@ -216,12 +216,7 @@ try {
     logger.loader(global.getText("nazrul", "foundPathAppstate"));
 
 } catch (error) {
-    logger.loader(
-        global.getText("nazrul", "notFoundPathAppstate") +
-        " " + error.message,
-        "error"
-    );
-
+    console.error("[APPSTATE ERROR]", error);
     process.exit(1);
 }
 
@@ -405,12 +400,10 @@ function loadCommands(loginApiData, botModel) {
             loadModuleConfig(module);
 
             if (module.onLoad) {
-                const moduleData = {
+                module.onLoad({
                     api: loginApiData,
                     models: botModel
-                };
-
-                module.onLoad(moduleData);
+                });
             }
 
             if (module.handleEvent) {
@@ -440,12 +433,13 @@ function loadCommands(loginApiData, botModel) {
                 ),
                 "error"
             );
+            console.error("[COMMAND ERROR]", command, error);
         }
     }
 }
 
 //////////////////////////////////////////////////
-// EVENT LOADER - TINA/EVENTS FIX
+// EVENT LOADER
 //////////////////////////////////////////////////
 
 function loadEvents(loginApiData, botModel) {
@@ -521,6 +515,7 @@ function loadEvents(loginApiData, botModel) {
                 ),
                 "error"
             );
+            console.error("[EVENT ERROR]", ev, error);
         }
     }
 }
@@ -536,10 +531,12 @@ function onBot({ models: botModel }) {
 
     login(loginData, async (loginError, loginApiData) => {
         if (loginError) {
-            return logger(
+            console.error("[LOGIN ERROR]", loginError);
+            logger(
                 JSON.stringify(loginError),
                 "ERROR"
             );
+            return;
         }
 
         try {
@@ -557,10 +554,6 @@ function onBot({ models: botModel }) {
             global.client.api = loginApiData;
             global.config.version = "1.2.14";
             global.client.timeStart = Date.now();
-
-            //////////////////////////////////////////////////
-            // LOAD COMMANDS AND EVENTS
-            //////////////////////////////////////////////////
 
             loadCommands(loginApiData, botModel);
             loadEvents(loginApiData, botModel);
@@ -667,6 +660,7 @@ function onBot({ models: botModel }) {
             }
 
         } catch (error) {
+            console.error("[BOT STARTUP ERROR]", error);
             logger(
                 "Bot Startup Error: " + error.stack,
                 "ERROR"
@@ -681,6 +675,8 @@ function onBot({ models: botModel }) {
 
 (async () => {
     try {
+        console.log("[DATABASE] Connecting...");
+
         await sequelize.authenticate();
 
         const authentication = {
@@ -688,9 +684,12 @@ function onBot({ models: botModel }) {
             sequelize: sequelize
         };
 
-        const models = require(
+        // IMPORTANT: Wait until all models are synchronized
+        const models = await require(
             "./includes/database/model"
         )(authentication);
+
+        console.log("[DATABASE] Connected successfully!");
 
         logger(
             global.getText(
@@ -705,24 +704,35 @@ function onBot({ models: botModel }) {
         });
 
     } catch (error) {
+        console.error("[DATABASE ERROR]", error);
+
         logger(
-            global.getText(
-                "nazrul",
-                "failConnectDatabase",
-                JSON.stringify(error)
-            ),
+            "Database Error: " + (error.stack || error.message),
             "[ DATABASE ]"
         );
+
+        process.exitCode = 1;
     }
 })();
 
 //////////////////////////////////////////////////
-// UNHANDLED REJECTION
+// ERROR HANDLERS
 //////////////////////////////////////////////////
 
 process.on("unhandledRejection", (error) => {
+    console.error("[UNHANDLED REJECTION]", error);
+
     logger(
         "Unhandled Rejection: " + error,
+        "ERROR"
+    );
+});
+
+process.on("uncaughtException", (error) => {
+    console.error("[UNCAUGHT EXCEPTION]", error);
+
+    logger(
+        "Uncaught Exception: " + error.stack,
         "ERROR"
     );
 });
