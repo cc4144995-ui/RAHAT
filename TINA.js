@@ -11,7 +11,7 @@ const {
 const { join, resolve } = require("path");
 const { execSync } = require("child_process");
 const logger = require("./utils/log.js");
-const login = require("devil-x-fca");
+const login = require("fca-priyansh");
 
 const packageJSON = JSON.parse(readFileSync("./package.json", "utf8"));
 const listPackage = packageJSON.dependencies || {};
